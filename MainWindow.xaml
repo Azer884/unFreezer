@@ -1,0 +1,438 @@
+<Window x:Class="UnFreezer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:UnFreezer"
+        Title="unFreezer" Width="940" Height="700" MinWidth="860" MinHeight="620"
+        Background="{StaticResource Bg}" Foreground="{StaticResource Text}"
+        FontFamily="Segoe UI" FontSize="13" Icon="Assets/unfreezer.ico"
+        WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="200"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Grid.Row="0" Grid.Column="0" Background="{StaticResource Panel}"
+                BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="20,22,20,18">
+                    <TextBlock Text="unFreezer" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Accent}"/>
+                    <TextBlock Text="auto clicker" Style="{StaticResource Lbl}" Margin="0,2,0,0"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Top">
+                    <RadioButton x:Name="NavBinds" Style="{StaticResource Nav}" Tag="Binds" Content="🎮  Binds" IsChecked="True" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavClicker" Style="{StaticResource Nav}" Tag="Clicker" Content="🖱  Clicker" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavSequence" Style="{StaticResource Nav}" Tag="Sequence" Content="📍  Sequence" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavRecorder" Style="{StaticResource Nav}" Tag="Recorder" Content="⏺  Recorder" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavKeyboard" Style="{StaticResource Nav}" Tag="Keyboard" Content="⌨  Keyboard" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavSettings" Style="{StaticResource Nav}" Tag="Settings" Content="⚙  Settings" Checked="Nav_Checked"/>
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Bottom" x:Name="TxtHints" Style="{StaticResource Lbl}" Margin="20,0,16,16"
+                           VerticalAlignment="Bottom" TextWrapping="Wrap" LineHeight="18"/>
+                <Grid/>
+            </DockPanel>
+        </Border>
+
+        <!-- Content -->
+        <Grid Grid.Row="0" Grid.Column="1">
+
+            <!-- ================= BINDS ================= -->
+            <ScrollViewer x:Name="PnlBinds" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="24,20,24,12">
+                    <TextBlock Style="{StaticResource Title}" Text="Binds"/>
+                    <TextBlock Style="{StaticResource Lbl}" Margin="0,2,0,16" TextWrapping="Wrap"
+                               Text="Pick any key or mouse button as the trigger. Binds run in the background, also inside fullscreen games."/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <CheckBox Content="Binds enabled" IsChecked="{Binding BindsEnabled}" Click="BindsEnabled_Click" VerticalAlignment="Center" Margin="0,0,20,0"/>
+                        <Button Style="{StaticResource BtnPrimary}" Content="+ Mouse bind (LMB)" Click="BindAdd_Click" Tag="mouse"/>
+                        <Button Style="{StaticResource Btn}" Content="+ Key bind" Click="BindAdd_Click" Tag="key"/>
+                    </StackPanel>
+
+                    <Border x:Name="BindCaptureBanner" Visibility="Collapsed" Background="{StaticResource Accent}" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
+                        <TextBlock x:Name="TxtBindCapture" Foreground="{StaticResource AccentText}" FontWeight="SemiBold"/>
+                    </Border>
+
+                    <ItemsControl x:Name="BindList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,10">
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource BtnSmall}" Content="✕" Click="BindDelete_Click" Margin="0" ToolTip="Delete bind"/>
+                                            <CheckBox IsChecked="{Binding Enabled}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBox Width="190" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" FontWeight="SemiBold"/>
+                                            <Ellipse Width="12" Height="12" VerticalAlignment="Center" Margin="14,0,6,0">
+                                                <Ellipse.Style>
+                                                    <Style TargetType="Ellipse">
+                                                        <Setter Property="Fill" Value="{StaticResource Line}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Active}" Value="True">
+                                                                <Setter Property="Fill" Value="{StaticResource Accent}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Ellipse.Style>
+                                            </Ellipse>
+                                            <TextBlock Style="{StaticResource Lbl}" Text="running when lit"/>
+                                        </DockPanel>
+
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <TextBlock Style="{StaticResource Lbl}" Text="Trigger" Width="70"/>
+                                            <Button Style="{StaticResource Btn}" Content="{Binding TriggerText}" Click="BindTrigger_Click" MinWidth="170" ToolTip="Click, then press any key or mouse button"/>
+                                            <RadioButton Style="{StaticResource Seg}" Content="Toggle (press on / off)" Margin="12,0,6,0" IsChecked="{Binding Mode, Converter={StaticResource EnumEq}, ConverterParameter=Toggle}"/>
+                                            <RadioButton Style="{StaticResource Seg}" Content="Hold (only while held)" IsChecked="{Binding Mode, Converter={StaticResource EnumEq}, ConverterParameter=Hold}"/>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <TextBlock Style="{StaticResource Lbl}" Text="Output" Width="70"/>
+                                            <Button Style="{StaticResource Btn}" Content="{Binding OutText}" Click="BindOut_Click" MinWidth="170" ToolTip="Click, then press the key or mouse button to send"/>
+                                            <Button Style="{StaticResource BtnSmall}" Content="LMB" Tag="Left" Click="BindOutQuick_Click" Margin="12,0,6,0"/>
+                                            <Button Style="{StaticResource BtnSmall}" Content="RMB" Tag="Right" Click="BindOutQuick_Click"/>
+                                            <Button Style="{StaticResource BtnSmall}" Content="MMB" Tag="Middle" Click="BindOutQuick_Click"/>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Style="{StaticResource Lbl}" Text="Timing" Width="70"/>
+                                            <TextBox Style="{StaticResource Num}" Text="{Binding IntervalMs, UpdateSourceTrigger=PropertyChanged}" ToolTip="Time between each click / press, in milliseconds"/>
+                                            <TextBlock Style="{StaticResource Lbl}" Text="ms between clicks" Margin="0,0,18,0"/>
+                                            <TextBox Style="{StaticResource Num}" Width="52" Text="{Binding RandomMs, UpdateSourceTrigger=PropertyChanged}"/>
+                                            <TextBlock Style="{StaticResource Lbl}" Text="random ± ms" Margin="0,0,18,0"/>
+                                            <TextBox Style="{StaticResource Num}" Width="52" Text="{Binding HoldMs, UpdateSourceTrigger=PropertyChanged}"/>
+                                            <TextBlock Style="{StaticResource Lbl}" Text="hold ms"/>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                            <TextBlock Style="{StaticResource Lbl}" Text="Only in" Width="70"/>
+                                            <TextBox Width="260" Text="{Binding TargetWindow, UpdateSourceTrigger=PropertyChanged}" ToolTip="Optional: only run while the active window title contains this text (for example the game name)."/>
+                                            <TextBlock Style="{StaticResource Lbl}" Text="window title contains (optional)" Margin="8,0,0,0"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock x:Name="TxtBindsEmpty" Style="{StaticResource Lbl}" Text="No binds yet. Add one above." Margin="0,0,0,12"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ================= CLICKER ================= -->
+            <ScrollViewer x:Name="PnlClicker" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                <StackPanel Margin="24,20,24,12">
+                    <TextBlock Style="{StaticResource Title}" Text="Clicker"/>
+                    <TextBlock Style="{StaticResource Lbl}" Text="Repeats mouse clicks at a fixed interval." Margin="0,2,0,16"/>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H}" Text="CLICK INTERVAL"/>
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel><TextBox Style="{StaticResource Num}" Text="{Binding Cfg.Hours, UpdateSourceTrigger=PropertyChanged}"/><TextBlock Style="{StaticResource Lbl}" Text="hours" HorizontalAlignment="Center"/></StackPanel>
+                                <StackPanel><TextBox Style="{StaticResource Num}" Text="{Binding Cfg.Minutes, UpdateSourceTrigger=PropertyChanged}"/><TextBlock Style="{StaticResource Lbl}" Text="minutes" HorizontalAlignment="Center"/></StackPanel>
+                                <StackPanel><TextBox Style="{StaticResource Num}" Text="{Binding Cfg.Seconds, UpdateSourceTrigger=PropertyChanged}"/><TextBlock Style="{StaticResource Lbl}" Text="seconds" HorizontalAlignment="Center"/></StackPanel>
+                                <StackPanel><TextBox Style="{StaticResource Num}" Text="{Binding Cfg.Millis, UpdateSourceTrigger=PropertyChanged}"/><TextBlock Style="{StaticResource Lbl}" Text="milliseconds" HorizontalAlignment="Center"/></StackPanel>
+                                <StackPanel Margin="24,0,0,0"><TextBox Style="{StaticResource Num}" Text="{Binding Cfg.RandomMs, UpdateSourceTrigger=PropertyChanged}" ToolTip="Adds a random ± offset to every wait so clicks look human."/><TextBlock Style="{StaticResource Lbl}" Text="random ± ms" HorizontalAlignment="Center"/></StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H}" Text="CLICK OPTIONS"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Lbl}" Text="Button" Width="60"/>
+                                <WrapPanel>
+                                    <RadioButton Style="{StaticResource Seg}" Content="Left" IsChecked="{Binding Cfg.Button, Converter={StaticResource EnumEq}, ConverterParameter=Left}"/>
+                                    <RadioButton Style="{StaticResource Seg}" Content="Right" IsChecked="{Binding Cfg.Button, Converter={StaticResource EnumEq}, ConverterParameter=Right}"/>
+                                    <RadioButton Style="{StaticResource Seg}" Content="Middle" IsChecked="{Binding Cfg.Button, Converter={StaticResource EnumEq}, ConverterParameter=Middle}"/>
+                                </WrapPanel>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Lbl}" Text="Type" Width="60"/>
+                                <WrapPanel>
+                                    <RadioButton Style="{StaticResource Seg}" Content="Single" IsChecked="{Binding Cfg.Kind, Converter={StaticResource EnumEq}, ConverterParameter=Single}"/>
+                                    <RadioButton Style="{StaticResource Seg}" Content="Double" IsChecked="{Binding Cfg.Kind, Converter={StaticResource EnumEq}, ConverterParameter=Double}"/>
+                                    <RadioButton Style="{StaticResource Seg}" Content="Triple" IsChecked="{Binding Cfg.Kind, Converter={StaticResource EnumEq}, ConverterParameter=Triple}"/>
+                                </WrapPanel>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Lbl}" Text="Action" Width="60"/>
+                                <WrapPanel>
+                                    <RadioButton Style="{StaticResource Seg}" Content="Click" IsChecked="{Binding Cfg.Action, Converter={StaticResource EnumEq}, ConverterParameter=Click}"/>
+                                    <RadioButton Style="{StaticResource Seg}" Content="Hold button down" IsChecked="{Binding Cfg.Action, Converter={StaticResource EnumEq}, ConverterParameter=HoldDown}"/>
+                                    <RadioButton Style="{StaticResource Seg}" Content="Release button" IsChecked="{Binding Cfg.Action, Converter={StaticResource EnumEq}, ConverterParameter=Release}"/>
+                                </WrapPanel>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <TextBlock Style="{StaticResource Lbl}" Text="Hold each click for" />
+                                <TextBox Style="{StaticResource Num}" Text="{Binding Cfg.HoldMs, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Style="{StaticResource Lbl}" Text="ms"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H}" Text="REPEAT"/>
+                            <local:RepeatPanel DataContext="{Binding Cfg.ClickRepeat}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H}" Text="POSITION"/>
+                            <WrapPanel>
+                                <RadioButton Style="{StaticResource Seg}" Content="Current cursor position" IsChecked="{Binding Cfg.Position, Converter={StaticResource EnumEq}, ConverterParameter=Cursor}"/>
+                                <RadioButton Style="{StaticResource Seg}" Content="Fixed location" IsChecked="{Binding Cfg.Position, Converter={StaticResource EnumEq}, ConverterParameter=Fixed}"/>
+                            </WrapPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                <TextBlock Style="{StaticResource Lbl}" Text="X"/>
+                                <TextBox Style="{StaticResource Num}" Text="{Binding Cfg.X, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Style="{StaticResource Lbl}" Text="Y"/>
+                                <TextBox Style="{StaticResource Num}" Text="{Binding Cfg.Y, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Button Style="{StaticResource Btn}" Content="Pick on screen" Click="PickPos_Click" Margin="8,0,16,0"/>
+                                <TextBlock Style="{StaticResource Lbl}" Text="Random jitter ±"/>
+                                <TextBox Style="{StaticResource Num}" Text="{Binding Cfg.Jitter, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Style="{StaticResource Lbl}" Text="px"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H}" Text="START &amp; SAFETY (applies to every mode)"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Lbl}" Text="Start delay"/>
+                                <TextBox Style="{StaticResource Num}" Text="{Binding Cfg.StartDelaySec, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Style="{StaticResource Lbl}" Text="seconds"/>
+                                <CheckBox Content="Fail-safe: stop when cursor hits the top-left screen corner" IsChecked="{Binding Cfg.FailSafe}" Margin="24,0,0,0"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <TextBlock Style="{StaticResource Lbl}" Text="Only run while window title contains"/>
+                                <TextBox Width="220" Text="{Binding Cfg.TargetWindow, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0" ToolTip="Leave empty to click anywhere."/>
+                                <Button Style="{StaticResource Btn}" Content="Pick window" Click="PickWin_Click"/>
+                                <Button Style="{StaticResource Btn}" Content="Clear" Click="ClearWin_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ================= SEQUENCE ================= -->
+            <ScrollViewer x:Name="PnlSequence" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                <StackPanel Margin="24,20,24,12">
+                    <TextBlock Style="{StaticResource Title}" Text="Sequence"/>
+                    <TextBlock Style="{StaticResource Lbl}" Text="Click several points in order. Press the pick hotkey over any spot to add it fast." Margin="0,2,0,16"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <Button Style="{StaticResource BtnPrimary}" Content="+ Add by clicking screen" Click="SeqAddPick_Click"/>
+                        <Button Style="{StaticResource Btn}" Content="+ Blank point" Click="SeqAddBlank_Click"/>
+                        <Button Style="{StaticResource Btn}" Content="Clear all" Click="SeqClear_Click"/>
+                    </StackPanel>
+
+                    <ItemsControl x:Name="SeqList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1"
+                                        CornerRadius="8" Padding="10,8" Margin="0,0,0,6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Index}" Width="26" FontWeight="Bold" Foreground="{StaticResource Accent}" VerticalAlignment="Center"/>
+                                        <TextBlock Style="{StaticResource Lbl}" Text="X"/>
+                                        <TextBox Style="{StaticResource Num}" Width="58" Text="{Binding X, UpdateSourceTrigger=PropertyChanged}"/>
+                                        <TextBlock Style="{StaticResource Lbl}" Text="Y"/>
+                                        <TextBox Style="{StaticResource Num}" Width="58" Text="{Binding Y, UpdateSourceTrigger=PropertyChanged}"/>
+                                        <Button Style="{StaticResource BtnSmall}" Content="{Binding Button}" Click="SeqCycleBtn_Click" ToolTip="Click to change mouse button" MinWidth="64"/>
+                                        <Button Style="{StaticResource BtnSmall}" Content="{Binding Kind}" Click="SeqCycleKind_Click" ToolTip="Click to change click type" MinWidth="64"/>
+                                        <TextBlock Style="{StaticResource Lbl}" Text="then wait" Margin="8,0,6,0"/>
+                                        <TextBox Style="{StaticResource Num}" Width="58" Text="{Binding DelayMs, UpdateSourceTrigger=PropertyChanged}"/>
+                                        <TextBlock Style="{StaticResource Lbl}" Text="ms"/>
+                                        <Button Style="{StaticResource BtnSmall}" Content="◎" Click="SeqPick_Click" ToolTip="Re-pick location"/>
+                                        <Button Style="{StaticResource BtnSmall}" Content="▲" Click="SeqUp_Click"/>
+                                        <Button Style="{StaticResource BtnSmall}" Content="▼" Click="SeqDown_Click"/>
+                                        <Button Style="{StaticResource BtnSmall}" Content="✕" Click="SeqDel_Click"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock x:Name="TxtSeqEmpty" Style="{StaticResource Lbl}" Text="No points yet." Margin="0,0,0,12"/>
+
+                    <Border Style="{StaticResource Card}" Margin="0,8,0,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H}" Text="REPEAT THE WHOLE SEQUENCE (count = loops)"/>
+                            <local:RepeatPanel DataContext="{Binding Cfg.SeqRepeat}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ================= RECORDER ================= -->
+            <ScrollViewer x:Name="PnlRecorder" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                <StackPanel Margin="24,20,24,12">
+                    <TextBlock Style="{StaticResource Title}" Text="Recorder"/>
+                    <TextBlock Style="{StaticResource Lbl}" Text="Record your mouse and keyboard, then replay it with Start." Margin="0,2,0,16"/>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H}" Text="RECORD"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="BtnRec" Style="{StaticResource BtnPrimary}" Content="⏺  Start recording" Click="Rec_Click" MinWidth="170"/>
+                                <CheckBox Content="Record mouse movement" IsChecked="{Binding Cfg.RecordMoves}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock x:Name="TxtRecHint" Style="{StaticResource Lbl}" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H}" Text="PLAYBACK"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <TextBlock Style="{StaticResource Lbl}" Text="Speed ×"/>
+                                <TextBox Style="{StaticResource Num}" Text="{Binding Cfg.MacroSpeed, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Style="{StaticResource Lbl}" Text="(1 = as recorded, 2 = twice as fast)"/>
+                            </StackPanel>
+                            <local:RepeatPanel DataContext="{Binding Cfg.MacroRepeat}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,10">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Style="{StaticResource Btn}" Content="Save…" Click="MacroSave_Click"/>
+                                    <Button Style="{StaticResource Btn}" Content="Load…" Click="MacroLoad_Click"/>
+                                    <Button Style="{StaticResource Btn}" Content="Clear" Click="MacroClear_Click" Margin="0"/>
+                                </StackPanel>
+                                <TextBlock x:Name="TxtMacroInfo" Style="{StaticResource H}" Text="RECORDED MACRO" Margin="0"/>
+                            </DockPanel>
+                            <ListBox x:Name="MacroList" Height="220" FontFamily="Consolas" FontSize="12"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ================= KEYBOARD ================= -->
+            <ScrollViewer x:Name="PnlKeyboard" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                <StackPanel Margin="24,20,24,12">
+                    <TextBlock Style="{StaticResource Title}" Text="Keyboard"/>
+                    <TextBlock Style="{StaticResource Lbl}" Text="Presses a key (or combo) over and over." Margin="0,2,0,16"/>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H}" Text="KEY"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBox x:Name="KeyBox" Tag="key" Width="220" IsReadOnly="True" Cursor="Arrow" FontSize="16" HorizontalContentAlignment="Center"
+                                         PreviewKeyDown="KeyCapture_PreviewKeyDown" ToolTip="Click here, then press the key or combo to repeat."/>
+                                <TextBlock Style="{StaticResource Lbl}" Text="Click the box and press a key or combo (for example Ctrl+C)." Margin="12,0,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H}" Text="TIMING"/>
+                            <StackPanel Orientation="Horizontal">
+                                <StackPanel><TextBox Style="{StaticResource Num}" Text="{Binding Cfg.KeyIntervalMs, UpdateSourceTrigger=PropertyChanged}"/><TextBlock Style="{StaticResource Lbl}" Text="interval ms" HorizontalAlignment="Center"/></StackPanel>
+                                <StackPanel><TextBox Style="{StaticResource Num}" Text="{Binding Cfg.KeyHoldMs, UpdateSourceTrigger=PropertyChanged}"/><TextBlock Style="{StaticResource Lbl}" Text="hold ms" HorizontalAlignment="Center"/></StackPanel>
+                                <StackPanel><TextBox Style="{StaticResource Num}" Text="{Binding Cfg.KeyRandomMs, UpdateSourceTrigger=PropertyChanged}"/><TextBlock Style="{StaticResource Lbl}" Text="random ± ms" HorizontalAlignment="Center"/></StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H}" Text="REPEAT"/>
+                            <local:RepeatPanel DataContext="{Binding Cfg.KeyRepeat}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ================= SETTINGS ================= -->
+            <ScrollViewer x:Name="PnlSettings" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                <StackPanel Margin="24,20,24,12">
+                    <TextBlock Style="{StaticResource Title}" Text="Settings"/>
+                    <TextBlock Style="{StaticResource Lbl}" Text="Hotkeys work even when unFreezer is in the background." Margin="0,2,0,16"/>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H}" Text="GLOBAL HOTKEYS  (click a box, then press the keys)"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="220"/></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Style="{StaticResource Lbl}" Text="Start / Stop"/>
+                                <TextBox Grid.Row="0" Grid.Column="1" x:Name="HkToggleBox" Tag="toggle" IsReadOnly="True" Margin="0,0,0,6" PreviewKeyDown="KeyCapture_PreviewKeyDown"/>
+                                <TextBlock Grid.Row="1" Style="{StaticResource Lbl}" Text="Record on / off"/>
+                                <TextBox Grid.Row="1" Grid.Column="1" x:Name="HkRecordBox" Tag="record" IsReadOnly="True" Margin="0,0,0,6" PreviewKeyDown="KeyCapture_PreviewKeyDown"/>
+                                <TextBlock Grid.Row="2" Style="{StaticResource Lbl}" Text="Capture cursor position"/>
+                                <TextBox Grid.Row="2" Grid.Column="1" x:Name="HkPickBox" Tag="pick" IsReadOnly="True" Margin="0,0,0,6" PreviewKeyDown="KeyCapture_PreviewKeyDown"/>
+                                <TextBlock Grid.Row="3" Style="{StaticResource Lbl}" Text="Emergency stop"/>
+                                <TextBox Grid.Row="3" Grid.Column="1" x:Name="HkStopBox" Tag="stop" IsReadOnly="True" PreviewKeyDown="KeyCapture_PreviewKeyDown"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H}" Text="WINDOW"/>
+                            <CheckBox Content="Always on top" IsChecked="{Binding Opt.AlwaysOnTop}" Click="AlwaysOnTop_Click"/>
+                            <CheckBox Content="Minimize to the system tray" IsChecked="{Binding Opt.MinimizeToTray}"/>
+                            <CheckBox Content="Show tray notifications when a run starts or stops" IsChecked="{Binding Opt.TrayNotify}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H}" Text="PROFILES"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <ListBox x:Name="ProfileList" Height="110" DisplayMemberPath="Name" Margin="0,0,12,0"/>
+                                <StackPanel Grid.Column="1" Width="190">
+                                    <TextBox x:Name="ProfileName" Margin="0,0,0,8" ToolTip="Name for the profile"/>
+                                    <Button Style="{StaticResource BtnPrimary}" Content="Save current settings" Click="ProfileSave_Click" Margin="0,0,0,6"/>
+                                    <Button Style="{StaticResource Btn}" Content="Load selected" Click="ProfileLoad_Click" Margin="0,0,0,6"/>
+                                    <Button Style="{StaticResource Btn}" Content="Delete selected" Click="ProfileDelete_Click" Margin="0"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H}" Text="ADMINISTRATOR"/>
+                            <TextBlock Style="{StaticResource Lbl}" TextWrapping="Wrap" Margin="0,0,0,10"
+                                       Text="Windows blocks clicks and keys sent to programs running as administrator. If unFreezer does nothing in such a program, restart it elevated."/>
+                            <Button Style="{StaticResource Btn}" Content="Restart as administrator" Click="Admin_Click" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- Bottom bar -->
+        <Border Grid.Row="1" Grid.ColumnSpan="2" Background="{StaticResource Panel}"
+                BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="20,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="BtnStart" Style="{StaticResource BtnPrimary}" Click="BtnStart_Click" FontSize="16" Width="210" Height="46"/>
+                <StackPanel Grid.Column="1" Margin="20,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="TxtStatus" FontSize="14" FontWeight="SemiBold" Text="Idle"/>
+                    <TextBlock x:Name="TxtMode" Style="{StaticResource Lbl}" Margin="0,2,0,0"/>
+                </StackPanel>
+                <StackPanel x:Name="StatsPanel" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Margin="0,0,28,0"><TextBlock x:Name="TxtCount" FontSize="20" FontWeight="SemiBold" Text="0" HorizontalAlignment="Right"/><TextBlock Style="{StaticResource Lbl}" Text="clicks / presses" Margin="0" HorizontalAlignment="Right"/></StackPanel>
+                    <StackPanel Margin="0,0,28,0"><TextBlock x:Name="TxtTime" FontSize="20" FontWeight="SemiBold" Text="00:00:00.0" HorizontalAlignment="Right"/><TextBlock Style="{StaticResource Lbl}" Text="elapsed" Margin="0" HorizontalAlignment="Right"/></StackPanel>
+                    <StackPanel><TextBlock x:Name="TxtCps" FontSize="20" FontWeight="SemiBold" Text="0.0" HorizontalAlignment="Right"/><TextBlock Style="{StaticResource Lbl}" Text="per second" Margin="0" HorizontalAlignment="Right"/></StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,8 @@
+bin/
+obj/
+dist/
+installer/Output/
+*.user
+*.pdb
+*_wpftmp.csproj
+release/
